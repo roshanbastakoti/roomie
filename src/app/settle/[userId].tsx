@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Avatar, Button, Card, Screen } from '../../components/ui';
+import { emailHousemate } from '../../lib/contact';
 import { formatCents } from '../../store/dates';
 import { firstName, useHouse } from '../../store/house-store';
 import { colors, font, radius, space } from '../../theme';
@@ -13,7 +14,7 @@ import { colors, font, radius, space } from '../../theme';
 // in their own banking app, and the other person confirms it arrived.
 export default function SettleUpScreen() {
   const { userId } = useLocalSearchParams<{ userId: string }>();
-  const { balances, userById, recordPayment } = useHouse();
+  const { balances, userById, recordPayment, currentUser } = useHouse();
   const [copied, setCopied] = useState(false);
 
   const payee = userById(userId);
@@ -28,6 +29,15 @@ export default function SettleUpScreen() {
     await Clipboard.setStringAsync(payee.payId);
     setCopied(true);
   };
+
+  const me = currentUser ? firstName(currentUser.name) : '';
+  const askForPayId = () =>
+    emailHousemate(
+      payee.email,
+      'Your PayID for Roomie',
+      `Hi ${name},\n\nI owe you ${formatCents(cents)} on Roomie. Could you add your PayID in the app (House tab → PayID) so I can pay you back?\n\nThanks,\n${me}`,
+    );
+  const message = () => emailHousemate(payee.email, `Paying you back ${formatCents(cents)} (Roomie)`, `Hi ${name},\n\n`);
 
   const onPaid = () => {
     recordPayment(payee.id, cents / 100);
@@ -45,7 +55,9 @@ export default function SettleUpScreen() {
         <AppText variant="caption" style={{ marginTop: space.lg }}>
           You owe {name}
         </AppText>
-        <AppText style={styles.amount}>{formatCents(cents)}</AppText>
+        <AppText style={styles.amount} numberOfLines={1} adjustsFontSizeToFit>
+          {formatCents(cents)}
+        </AppText>
         <AppText variant="caption">Covers every purchase between you so far</AppText>
       </View>
 
@@ -60,15 +72,22 @@ export default function SettleUpScreen() {
             <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={20} color={copied ? colors.sage : colors.ink} />
           </Pressable>
         ) : (
-          <AppText variant="caption" style={{ marginLeft: 36, marginBottom: space.md }}>
-            {name} hasn’t added a PayID in Roomie yet.
-          </AppText>
+          <View style={{ marginLeft: 36, marginBottom: space.lg }}>
+            <AppText variant="caption">{name} hasn’t added a PayID in Roomie yet.</AppText>
+            <Pressable onPress={askForPayId} hitSlop={8} accessibilityRole="button" style={styles.askLink}>
+              <Ionicons name="mail-outline" size={16} color={colors.coral} />
+              <AppText variant="label" style={{ color: colors.coral }}>
+                Ask {name} for their PayID
+              </AppText>
+            </Pressable>
+          </View>
         )}
         <Step n={2} text={`Send ${formatCents(cents)} in your banking app`} />
         <Step n={3} text={`Tap below. ${name} confirms once it arrives.`} />
       </Card>
 
       <Button label={`I’ve paid ${name} ${formatCents(cents)}`} onPress={onPaid} style={{ marginTop: space.xl }} />
+      <Button label={`Email ${name}`} icon="mail-outline" variant="ghost" onPress={message} style={{ marginTop: space.sm }} />
     </Screen>
   );
 }
@@ -92,6 +111,7 @@ const styles = StyleSheet.create({
   back: { marginLeft: -6, alignSelf: 'flex-start' },
   hero: { alignItems: 'center', marginTop: space.sm },
   amount: { fontFamily: font.bold, fontSize: 44, lineHeight: 52, letterSpacing: -1, color: colors.ink },
+  askLink: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space.sm },
   step: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.md },
   stepDot: {
     width: 24,

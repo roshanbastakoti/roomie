@@ -39,12 +39,20 @@ export function ReceiptPicker({
     return (
       <View style={styles.previewWrap}>
         <Image source={{ uri }} style={styles.preview} resizeMode="cover" accessibilityLabel="Receipt photo" />
-        <Pressable onPress={takePhoto} style={styles.retake} accessibilityRole="button">
-          <Ionicons name="camera-reverse-outline" size={16} color={colors.surface} />
-          <AppText variant="label" style={{ color: colors.surface }}>
-            Retake
-          </AppText>
-        </Pressable>
+        <View style={styles.previewActions}>
+          <Pressable onPress={chooseFromLibrary} style={styles.retake} accessibilityRole="button" accessibilityLabel="Choose a different photo">
+            <Ionicons name="images-outline" size={16} color={colors.surface} />
+            <AppText variant="label" style={{ color: colors.surface }}>
+              Photos
+            </AppText>
+          </Pressable>
+          <Pressable onPress={takePhoto} style={styles.retake} accessibilityRole="button" accessibilityLabel="Retake photo">
+            <Ionicons name="camera-reverse-outline" size={16} color={colors.surface} />
+            <AppText variant="label" style={{ color: colors.surface }}>
+              Retake
+            </AppText>
+          </Pressable>
+        </View>
       </View>
     );
   }
@@ -97,11 +105,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   previewWrap: { marginBottom: space.xl },
-  preview: { width: '100%', height: 220, borderRadius: radius.lg, backgroundColor: colors.sand },
+  // Height follows the screen width (4:3), so the photo isn't squashed on small phones or stretched on big ones.
+  preview: { width: '100%', aspectRatio: 4 / 3, maxHeight: 320, borderRadius: radius.lg, backgroundColor: colors.sand },
+  previewActions: { position: 'absolute', right: space.md, bottom: space.md, flexDirection: 'row', gap: space.sm },
   retake: {
-    position: 'absolute',
-    right: space.md,
-    bottom: space.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,

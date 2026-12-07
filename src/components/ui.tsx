@@ -1,11 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps, ReactNode } from 'react';
+import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import {
+  Animated,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
+  useAnimatedValue,
+  useWindowDimensions,
   View,
   type StyleProp,
   type TextInputProps,
@@ -38,6 +41,19 @@ export function AppText({ variant = 'body', style, ...rest }: TextProps & { vari
 
 /* ---------- Layout ---------- */
 
+// Content never gets wider than this, so screens still read well on large phones held sideways, tablets and the web.
+const MAX_CONTENT_WIDTH = 560;
+
+// Slides content up a little and fades it in when a screen opens (runs on the native thread).
+export function FadeIn({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const progress = useAnimatedValue(0);
+  useEffect(() => {
+    Animated.timing(progress, { toValue: 1, duration: 260, useNativeDriver: true }).start();
+  }, [progress]);
+  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [12, 0] });
+  return <Animated.View style={[style, { opacity: progress, transform: [{ translateY }] }]}>{children}</Animated.View>;
+}
+
 export function Screen({
   children,
   scroll = true,
@@ -49,18 +65,23 @@ export function Screen({
   edges?: Edge[];
   contentStyle?: StyleProp<ViewStyle>;
 }) {
+  // Small phones (e.g. iPhone SE, 320–375pt wide) get slightly narrower side padding.
+  const { width } = useWindowDimensions();
+  const sidePadding = { paddingHorizontal: width < 375 ? space.lg : space.xl };
   return (
     <SafeAreaView style={styles.screen} edges={edges}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[styles.screenContent, contentStyle]}
+          contentContainerStyle={[styles.screenContent, sidePadding, contentStyle]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {children}
+          <FadeIn style={styles.column}>{children}</FadeIn>
         </ScrollView>
       ) : (
-        <View style={[styles.screenContent, { flex: 1 }, contentStyle]}>{children}</View>
+        <View style={[styles.screenContent, sidePadding, { flex: 1 }, contentStyle]}>
+          <FadeIn style={[styles.column, { flex: 1 }]}>{children}</FadeIn>
+        </View>
       )}
     </SafeAreaView>
   );
@@ -298,6 +319,7 @@ export function EmptyState({ icon, title, body }: { icon: IconName; title: strin
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   screenContent: { paddingHorizontal: space.xl, paddingTop: space.lg, paddingBottom: space.xxl },
+  column: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: space.xl },
   addButton: {
     width: 44,

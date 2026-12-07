@@ -39,5 +39,5 @@ const styles = StyleSheet.create({
   brand: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   name: { marginTop: space.xl },
   tagline: { color: colors.inkSoft, marginTop: space.xs },
-  actions: { gap: space.md, paddingBottom: space.lg },
+  actions: { gap: space.md, paddingBottom: space.lg, width: '100%', maxWidth: 560, alignSelf: 'center' },
 });

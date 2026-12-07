@@ -57,9 +57,9 @@ export function FormSheet({
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-          {children}
+          <View style={styles.column}>{children}</View>
         </ScrollView>
-        <View style={styles.footer}>
+        <View style={[styles.footer, styles.column]}>
           <Button label={saving ? savingLabel : saveLabel} onPress={onSave} disabled={saving} />
           {onDelete ? <Button label={`Delete ${deleteWhat ?? ''}`.trim()} variant="danger" onPress={confirmDelete} disabled={saving} /> : null}
         </View>
@@ -94,5 +94,7 @@ const styles = StyleSheet.create({
   barSide: { width: 64 },
   body: { padding: space.xl },
   footer: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.sm, gap: space.xs },
+  // Same max width as Screen in ui.tsx, so forms stay readable on wide screens.
+  column: { width: '100%', maxWidth: 560, alignSelf: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.xl },
 });

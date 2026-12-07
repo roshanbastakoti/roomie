@@ -126,8 +126,8 @@ export default function ExpenseDetailScreen() {
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginLeft: -6, marginBottom: space.lg },
-  receipt: { width: '100%', height: 240, borderRadius: radius.lg, backgroundColor: colors.sand },
-  noReceipt: { alignItems: 'center', justifyContent: 'center', height: 140 },
+  receipt: { width: '100%', aspectRatio: 4 / 3, maxHeight: 320, borderRadius: radius.lg, backgroundColor: colors.sand },
+  noReceipt: { alignItems: 'center', justifyContent: 'center', height: 140, aspectRatio: undefined },
   receiptBadge: {
     position: 'absolute',
     right: space.md,

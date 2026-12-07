@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { AppText, Avatar, Button, Card, Screen, ScreenHeader, SectionTitle } from '../../components/ui';
+import { emailHousemate } from '../../lib/contact';
 import { formatCents } from '../../store/dates';
 import { firstName, useHouse } from '../../store/house-store';
 import { totalsFor } from '../../store/money';
@@ -119,6 +120,7 @@ export default function HouseScreen() {
         {members.map((m, i) => {
           const isHouseAdmin = m.id === house.adminId;
           const canManage = isAdmin && !isHouseAdmin;
+          const isMe = m.id === currentUser.id;
           return (
             <Pressable
               key={m.id}
@@ -129,7 +131,7 @@ export default function HouseScreen() {
             >
               <Avatar name={m.name} size={40} />
               <View style={{ flex: 1 }}>
-                <AppText variant="bodyStrong">{m.id === currentUser.id ? `${m.name} (you)` : m.name}</AppText>
+                <AppText variant="bodyStrong">{isMe ? `${m.name} (you)` : m.name}</AppText>
                 <AppText variant="caption">{m.email}</AppText>
               </View>
               {isHouseAdmin ? (
@@ -140,6 +142,17 @@ export default function HouseScreen() {
                 </View>
               ) : canManage ? (
                 <Ionicons name="ellipsis-horizontal" size={20} color={colors.inkSoft} />
+              ) : null}
+              {!isMe ? (
+                <Pressable
+                  onPress={() => emailHousemate(m.email, `${house.name} (Roomie)`, `Hi ${firstName(m.name)},\n\n`)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Email ${firstName(m.name)}`}
+                  style={({ pressed }) => [styles.contact, pressed && { backgroundColor: colors.sand }]}
+                >
+                  <Ionicons name="mail-outline" size={18} color={colors.ink} />
+                </Pressable>
               ) : null}
             </Pressable>
           );
@@ -200,5 +213,14 @@ const styles = StyleSheet.create({
   share: { height: 42, paddingHorizontal: space.lg },
   member: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   memberDivider: { borderTopWidth: 1, borderTopColor: colors.line },
+  contact: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   badge: { backgroundColor: colors.coralSoft, paddingHorizontal: 10, height: 24, borderRadius: radius.pill, justifyContent: 'center' },
 });
