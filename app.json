@@ -40,6 +40,13 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 120
         }
+      ],
+      "expo-status-bar",
+      [
+        "expo-notifications",
+        {
+          "color": "#E2614A"
+        }
       ]
     ]
   }

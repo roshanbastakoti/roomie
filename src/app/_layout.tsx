@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { HouseProvider } from '../store/house-store';
+import { ActivityAlerts } from '../store/use-activity-alerts';
 import { colors } from '../theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -26,6 +27,7 @@ export default function RootLayout() {
 
   return (
     <HouseProvider>
+      <ActivityAlerts />
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
         <Stack.Screen name="index" />
