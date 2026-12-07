@@ -16,7 +16,7 @@ const icons: Record<string, [IconName, IconName]> = {
 
 export default function TabLayout() {
   const { currentUser } = useHouse();
-  // In-memory data resets on reload, so send people back to the start instead of an empty house.
+  // Not in a house (logged out, left, or removed by the admin): back to the start.
   if (!currentUser?.houseId) return <Redirect href="/" />;
 
   return (
@@ -30,7 +30,7 @@ export default function TabLayout() {
         sceneStyle: { backgroundColor: colors.cream },
         tabBarIcon: ({ color, focused }) => {
           const [active, inactive] = icons[route.name] ?? icons.home;
-          return <Ionicons name={focused ? active : inactive} size={24} color={color} />;
+          return <Ionicons name={focused ? active : inactive} size={24} color={color as string} />;
         },
       })}
     >

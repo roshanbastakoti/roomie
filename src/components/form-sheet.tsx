@@ -15,6 +15,8 @@ export function FormSheet({
   onDelete,
   deleteWhat,
   afterDelete = () => router.back(),
+  saving = false,
+  savingLabel = 'Saving…',
 }: {
   title: string;
   children: ReactNode;
@@ -23,6 +25,8 @@ export function FormSheet({
   onDelete?: () => void;
   deleteWhat?: string;
   afterDelete?: () => void;
+  saving?: boolean; // a slow save (like a photo upload) is running: block a second tap
+  savingLabel?: string;
 }) {
   const confirmDelete = () => {
     if (!onDelete) return;
@@ -56,8 +60,8 @@ export function FormSheet({
           {children}
         </ScrollView>
         <View style={styles.footer}>
-          <Button label={saveLabel} onPress={onSave} />
-          {onDelete ? <Button label={`Delete ${deleteWhat ?? ''}`.trim()} variant="danger" onPress={confirmDelete} /> : null}
+          <Button label={saving ? savingLabel : saveLabel} onPress={onSave} disabled={saving} />
+          {onDelete ? <Button label={`Delete ${deleteWhat ?? ''}`.trim()} variant="danger" onPress={confirmDelete} disabled={saving} /> : null}
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

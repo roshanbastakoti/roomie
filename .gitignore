@@ -45,3 +45,11 @@ yarn-error.*
 
 # Editor settings
 .vscode/
+
+# Firebase
+serviceAccount.json
+*-firebase-adminsdk-*.json
+.firebase/
+firebase-debug.log
+firestore-debug.log
+.env

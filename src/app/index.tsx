@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText, Button, LogoBadge } from '../components/ui';
@@ -7,24 +7,17 @@ import { useHouse } from '../store/house-store';
 import { colors, space } from '../theme';
 
 export default function SplashScreen() {
-  const { currentUser, resetDemo } = useHouse();
+  const { currentUser } = useHouse();
 
   // Already logged in from last time: skip straight in.
   if (currentUser) return <Redirect href={currentUser.houseId ? '/home' : '/house-setup'} />;
 
-  // Hidden helper for rehearsing the class demo: long-press the logo to start fresh.
-  const confirmReset = () =>
-    Alert.alert('Reset demo data?', 'Deletes every account and house created on this phone and restores the sample house.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Reset', style: 'destructive', onPress: resetDemo },
-    ]);
+  // To reset the class demo, run `npm run seed` on the laptop (see scripts/seed-demo.mjs).
 
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.brand}>
-        <Pressable onLongPress={confirmReset} delayLongPress={1500}>
-          <LogoBadge size={88} />
-        </Pressable>
+        <LogoBadge size={88} />
         <AppText variant="display" style={styles.name}>
           Roomie
         </AppText>

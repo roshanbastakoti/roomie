@@ -15,15 +15,21 @@ export default function HouseSetupScreen() {
   const [houseName, setHouseName] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const onContinue = () => {
-    if (mode === 'create') {
-      if (!houseName.trim()) return setError('Give your house a name');
-      createHouse(houseName);
-    } else {
-      if (!joinHouse(code)) return setError("That code doesn't match a house. Check with your housemate.");
+  const onContinue = async () => {
+    if (mode === 'create' && !houseName.trim()) return setError('Give your house a name');
+    if (mode === 'join' && code.trim().length !== 6) return setError('Invite codes are 6 characters');
+    setBusy(true);
+    try {
+      if (mode === 'create') await createHouse(houseName);
+      else if (!(await joinHouse(code))) return setError("That code doesn't match a house. Check with your housemate.");
+      router.replace('/home');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
     }
-    router.replace('/home');
   };
 
   const choose = (next: Mode) => {
@@ -85,7 +91,11 @@ export default function HouseSetupScreen() {
           )}
         </View>
 
-        <Button label={mode === 'create' ? 'Create house' : 'Join house'} onPress={onContinue} />
+        <Button
+          label={busy ? 'One moment…' : mode === 'create' ? 'Create house' : 'Join house'}
+          onPress={onContinue}
+          disabled={busy}
+        />
       </Screen>
     </KeyboardAvoidingView>
   );

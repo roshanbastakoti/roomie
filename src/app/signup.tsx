@@ -14,7 +14,9 @@ export default function SignUpScreen() {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({});
 
-  const onCreate = () => {
+  const [busy, setBusy] = useState(false);
+
+  const onCreate = async () => {
     const next = {
       name: name.trim() ? undefined : 'Tell your housemates who you are',
       email: email.includes('@') ? undefined : 'Enter a valid email',
@@ -22,9 +24,16 @@ export default function SignUpScreen() {
     };
     setErrors(next);
     if (next.name || next.email || next.password) return;
-    const problem = signUp(name, email, password);
-    if (problem) return setErrors({ email: problem });
-    router.replace('/house-setup');
+    setBusy(true);
+    try {
+      await signUp(name, email, password);
+      router.replace('/house-setup');
+    } catch (e) {
+      const message = (e as Error).message;
+      setErrors(message.includes('6 characters') ? { password: message } : { email: message });
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -60,7 +69,12 @@ export default function SignUpScreen() {
           error={errors.password}
         />
 
-        <Button label="Create account" onPress={onCreate} style={{ marginTop: space.sm }} />
+        <Button
+          label={busy ? 'Creating account…' : 'Create account'}
+          onPress={onCreate}
+          disabled={busy}
+          style={{ marginTop: space.sm }}
+        />
 
         <View style={styles.switchRow}>
           <AppText variant="caption">Already on Roomie? </AppText>

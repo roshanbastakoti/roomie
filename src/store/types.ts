@@ -37,12 +37,26 @@ export type Chore = {
 export type Expense = {
   id: string;
   houseId: string;
-  title: string;
-  amount: number;
-  receiptUrl: string | null; // local photo uri now, Firebase Storage url later
+  title: string; // what they bought
+  amount: number; // dollars, 2 decimal places
   paidBy: string; // user id
   splitBetween: string[]; // user ids who share the cost (usually includes the payer)
   createdAt: string; // ISO timestamp
+  receiptThumb: string | null; // ~160px JPEG data URI for lists; the full photo is in receipts/{id}
+  receiptUrl?: string | null; // only on purchases saved before receipts had their own collection
+};
+
+// receipts/{expenseId}: the full receipt photo, kept apart from the expense so the expenses
+// list never downloads every photo. Created and deleted together with its expense.
+export type Receipt = {
+  id: string; // same id as the expense
+  houseId: string;
+  paidBy: string;
+  image: string; // JPEG data URI, at most 900,000 characters (see lib/receipt.ts)
+  width: number;
+  height: number;
+  bytes: number;
+  uploadedAt: string; // ISO timestamp
 };
 
 // One housemate paying another back (via PayID / bank transfer, outside the app).

@@ -92,8 +92,8 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       onPress={() => router.push({ pathname: '/expense/[id]', params: { id: expense.id } })}
     >
-      {expense.receiptUrl ? (
-        <Image source={{ uri: expense.receiptUrl }} style={styles.thumb} />
+      {expense.receiptThumb || expense.receiptUrl ? (
+        <Image source={{ uri: expense.receiptThumb ?? expense.receiptUrl ?? undefined }} style={styles.thumb} />
       ) : (
         <View style={[styles.thumb, styles.thumbEmpty]}>
           <Ionicons name="receipt-outline" size={18} color={colors.coral} />

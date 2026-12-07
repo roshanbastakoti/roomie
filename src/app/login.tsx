@@ -12,13 +12,20 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const onLogin = () => {
+  const onLogin = async () => {
     if (!email.includes('@')) return setError('Enter the email you signed up with');
     if (!password) return setError('Enter your password');
-    const user = signIn(email, password);
-    if (!user) return setError('That email and password don’t match an account');
-    router.replace(user.houseId ? '/home' : '/house-setup');
+    setBusy(true);
+    try {
+      const user = await signIn(email, password);
+      router.replace(user.houseId ? '/home' : '/house-setup');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -65,7 +72,7 @@ export default function LoginScreen() {
           Forgot password?
         </AppText>
 
-        <Button label="Log in" onPress={onLogin} />
+        <Button label={busy ? 'Logging in…' : 'Log in'} onPress={onLogin} disabled={busy} />
 
         <View style={styles.switchRow}>
           <AppText variant="caption">New to Roomie? </AppText>
