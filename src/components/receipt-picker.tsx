@@ -5,7 +5,8 @@ import { Alert, Image, Linking, Pressable, StyleSheet, View } from 'react-native
 import { colors, radius, space } from '../theme';
 import { AppText } from './ui';
 
-const pickerOptions: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6 };
+// Keep the photo sharp here: lib/receipt.ts shrinks it once, just before upload.
+const pickerOptions: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.9, exif: false };
 
 export function ReceiptPicker({
   uri,

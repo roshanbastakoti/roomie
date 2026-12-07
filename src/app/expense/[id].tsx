@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText, Avatar, Button, Card, Screen, SectionTitle } from '../../components/ui';
 import { formatCents, formatDay, formatMoney } from '../../store/dates';
-import { firstName, useHouse } from '../../store/house-store';
+import { firstName, useHouse, useReceipt } from '../../store/house-store';
 import { leftoverCents, shareCents } from '../../store/money';
 import { colors, font, radius, space } from '../../theme';
 
@@ -12,6 +14,8 @@ export default function ExpenseDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { expenses, currentUser, memberName, balances } = useHouse();
   const expense = expenses.find((e) => e.id === id);
+  const receipt = useReceipt(expense);
+  const [viewing, setViewing] = useState(false);
   if (!expense || !currentUser) return null;
 
   const share = shareCents(expense);
@@ -36,8 +40,21 @@ export default function ExpenseDetailScreen() {
         ) : null}
       </View>
 
-      {expense.receiptUrl ? (
-        <Image source={{ uri: expense.receiptUrl }} style={styles.receipt} resizeMode="cover" accessibilityLabel="Receipt photo" />
+      {receipt.preview ? (
+        // Shows the small thumbnail straight away, then the full photo once it has downloaded.
+        <Pressable onPress={() => receipt.image && setViewing(true)} accessibilityRole="imagebutton" accessibilityLabel="Receipt photo. Tap to enlarge">
+          <Image source={{ uri: receipt.preview }} style={styles.receipt} resizeMode="cover" blurRadius={receipt.image ? 0 : 2} />
+          <View style={styles.receiptBadge}>
+            {receipt.loading ? (
+              <ActivityIndicator size="small" color={colors.surface} />
+            ) : (
+              <Ionicons name={receipt.failed ? 'alert-circle-outline' : 'expand-outline'} size={16} color={colors.surface} />
+            )}
+            <AppText variant="label" style={{ color: colors.surface }}>
+              {receipt.loading ? 'Loading receipt' : receipt.failed ? 'Couldn’t load receipt' : 'View receipt'}
+            </AppText>
+          </View>
+        </Pressable>
       ) : (
         <View style={[styles.receipt, styles.noReceipt]}>
           <Ionicons name="receipt-outline" size={32} color={colors.inkFaint} />
@@ -94,6 +111,15 @@ export default function ExpenseDetailScreen() {
           style={{ marginTop: space.xl }}
         />
       ) : null}
+
+      <Modal visible={viewing && !!receipt.image} animationType="fade" onRequestClose={() => setViewing(false)}>
+        <SafeAreaView style={styles.viewer}>
+          <Pressable onPress={() => setViewing(false)} hitSlop={12} style={styles.viewerClose} accessibilityLabel="Close receipt">
+            <Ionicons name="close" size={28} color={colors.surface} />
+          </Pressable>
+          {receipt.image ? <Image source={{ uri: receipt.image }} style={{ flex: 1 }} resizeMode="contain" accessibilityLabel="Receipt photo" /> : null}
+        </SafeAreaView>
+      </Modal>
     </Screen>
   );
 }
@@ -102,6 +128,20 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginLeft: -6, marginBottom: space.lg },
   receipt: { width: '100%', height: 240, borderRadius: radius.lg, backgroundColor: colors.sand },
   noReceipt: { alignItems: 'center', justifyContent: 'center', height: 140 },
+  receiptBadge: {
+    position: 'absolute',
+    right: space.md,
+    bottom: space.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(30,42,57,0.85)',
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderRadius: radius.pill,
+  },
+  viewer: { flex: 1, backgroundColor: '#000' },
+  viewerClose: { alignSelf: 'flex-end', padding: space.lg },
   amounts: { flexDirection: 'row', marginTop: space.lg },
   amountCol: { flex: 1, alignItems: 'center' },
   amount: { fontFamily: font.bold, fontSize: 24, lineHeight: 30, color: colors.ink, marginTop: 2 },
