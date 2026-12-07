@@ -9,13 +9,23 @@ ITC502 Mobile Development, Project 3: the final React Native app, built from the
 
 ## Screenshots
 
-| Splash | Home | Chores | Expenses |
-|---|---|---|---|
-| ![Splash](docs/screenshots/01-splash.png) | ![Home](docs/screenshots/02-home.png) | ![Chores](docs/screenshots/03-chores.png) | ![Expenses](docs/screenshots/04-expenses.png) |
+All 13 screens (house setup has a Create and a Join view, so 14 images), exported from the final Figma design the app is built from ([Figma file](https://www.figma.com/design/O6hm4zHURu9Ku7VpbS1otY/ROOMIE-V1?node-id=29-4)). Project 3 additions, such as the email buttons on the House tab and Settle up, are in the app but not in these mockups.
 
-| Add purchase (camera) | Purchase detail | Settle up | House |
+| Splash | Login | Sign up | Create a house |
 |---|---|---|---|
-| ![Add purchase](docs/screenshots/05-add-purchase.png) | ![Purchase detail](docs/screenshots/06-purchase-detail.png) | ![Settle up](docs/screenshots/07-settle-up.png) | ![House](docs/screenshots/08-house.png) |
+| <img src="docs/screenshots/01-splash.png" alt="Splash" width="180"> | <img src="docs/screenshots/02-login.png" alt="Login" width="180"> | <img src="docs/screenshots/03-sign-up.png" alt="Sign up" width="180"> | <img src="docs/screenshots/04-house-setup-create.png" alt="Create a house" width="180"> |
+
+| Join a house | Home | Chores | Add chore |
+|---|---|---|---|
+| <img src="docs/screenshots/05-house-setup-join.png" alt="Join a house" width="180"> | <img src="docs/screenshots/06-home.png" alt="Home" width="180"> | <img src="docs/screenshots/07-chores.png" alt="Chores" width="180"> | <img src="docs/screenshots/08-add-chore.png" alt="Add chore" width="180"> |
+
+| Expenses | Add purchase (camera) | Purchase detail | Settle up |
+|---|---|---|---|
+| <img src="docs/screenshots/09-expenses.png" alt="Expenses" width="180"> | <img src="docs/screenshots/10-add-purchase.png" alt="Add purchase (camera)" width="180"> | <img src="docs/screenshots/11-purchase-detail.png" alt="Purchase detail" width="180"> | <img src="docs/screenshots/12-settle-up.png" alt="Settle up" width="180"> |
+
+| House | PayID |
+|---|---|
+| <img src="docs/screenshots/13-house.png" alt="House" width="180"> | <img src="docs/screenshots/14-payid.png" alt="PayID" width="180"> |
 
 ## Features
 
