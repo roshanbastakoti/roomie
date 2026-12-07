@@ -40,9 +40,6 @@ yarn-error.*
 /ios
 /android
 
-# AI assistant settings (not part of submission)
-.claude/
-
 # Editor settings
 .vscode/
 
